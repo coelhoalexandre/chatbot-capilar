@@ -5,6 +5,7 @@ __pycache__/
 *.py[cod]
 .env
 backend/data/sessoes.json
+backend/data/q_table.json
 
 # Dependências e build Next.js (Frontend)
 frontend/node_modules/
