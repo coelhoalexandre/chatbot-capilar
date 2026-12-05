@@ -1,0 +1,70 @@
+{
+  "NUTRIR": [
+    {
+      "id": "nut_argan",
+      "nome": "Máscara de Óleo de Argan Puro",
+      "ativo": "Ácidos Graxos + Vitamina E"
+    },
+    {
+      "id": "nut_karite",
+      "nome": "Creme Nutritivo Manteiga de Karité",
+      "ativo": "Lipídios Vegetais"
+    },
+    {
+      "id": "nut_abacate",
+      "nome": "Óleo de Umectação de Abacate",
+      "ativo": "Ômega 6 e 9"
+    }
+  ],
+  "REPARAR": [
+    {
+      "id": "rep_queratina",
+      "nome": "Ampola de Queratina Hidrolisada",
+      "ativo": "Queratina Biomimética"
+    },
+    {
+      "id": "rep_amino",
+      "nome": "Reconstrutor de Aminoácidos da Seda",
+      "ativo": "Cisteína + Arginina"
+    },
+    {
+      "id": "rep_colageno",
+      "nome": "Máscara Repositora de Massa",
+      "ativo": "Colágeno Hidrolisado"
+    }
+  ],
+  "ACIDIFICAR": [
+    {
+      "id": "aci_latico",
+      "nome": "Acidificante Capilar Ácido Lático",
+      "ativo": "pH 3.5 + Ácido Lático"
+    },
+    {
+      "id": "aci_maca",
+      "nome": "Selante de Cutículas Vinagre de Maçã",
+      "ativo": "Ácido Málico"
+    },
+    {
+      "id": "aci_hibisco",
+      "nome": "Tônico Selador Extrato de Hibisco",
+      "ativo": "AHAs Naturais"
+    }
+  ],
+  "MANTER_ROTINA": [
+    {
+      "id": "man_suave",
+      "nome": "Shampoo Suave de Manutenção Diária",
+      "ativo": "Limpeza Equilibrada (Sem Alteração)"
+    },
+    {
+      "id": "man_aloe",
+      "nome": "Condicionador Leve de Aloe Vera",
+      "ativo": "Hidratação Basal"
+    },
+    {
+      "id": "man_protetor",
+      "nome": "Leave-in Protetor Térmico Leve",
+      "ativo": "Proteção Preventiva"
+    }
+  ]
+}
