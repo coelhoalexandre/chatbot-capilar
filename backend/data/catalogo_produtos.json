@@ -1,70 +1,95 @@
 {
   "NUTRIR": [
     {
-      "id": "nut_argan",
-      "nome": "Máscara de Óleo de Argan Puro",
-      "ativo": "Ácidos Graxos + Vitamina E"
+      "id": "nut_lola_morte_subita",
+      "nome": "Máscara Morte Súbita Lola Cosmetics",
+      "ativo": "Óleo de Coco, Babosa e Extrato de Aloe Vera"
     },
     {
-      "id": "nut_karite",
-      "nome": "Creme Nutritivo Manteiga de Karité",
-      "ativo": "Lipídios Vegetais"
+      "id": "nut_eudora_siage_nutri",
+      "nome": "Máscara Nutri Acid.Complex Eudora Siàge",
+      "ativo": "Blend de Ácidos e Óleos"
     },
     {
-      "id": "nut_abacate",
-      "nome": "Óleo de Umectação de Abacate",
-      "ativo": "Ômega 6 e 9"
+      "id": "nut_boticario_match",
+      "nome": "Máscara Capilar Match Nutrição Regeneradora O Boticário",
+      "ativo": "Óleos Fortalecedores"
+    },
+    {
+      "id": "nut_widi_butter_oil",
+      "nome": "Máscara Butter Oil Widi Care",
+      "ativo": "Manteiga de Karité e Óleos Vegetais"
     }
   ],
   "REPARAR": [
     {
-      "id": "rep_queratina",
-      "nome": "Ampola de Queratina Hidrolisada",
-      "ativo": "Queratina Biomimética"
+      "id": "rep_haskell_bendito",
+      "nome": "Máscara Bendito Seja Haskell",
+      "ativo": "Vinagre Balsâmico e Complexo de Proteínas"
     },
     {
-      "id": "rep_amino",
-      "nome": "Reconstrutor de Aminoácidos da Seda",
-      "ativo": "Cisteína + Arginina"
+      "id": "rep_vult_fortalecimento",
+      "nome": "Máscara de Fortalecimento Explosão de Força Vult",
+      "ativo": "Óleo de Rícino, Biotina e Aminoácidos"
     },
     {
-      "id": "rep_colageno",
-      "nome": "Máscara Repositora de Massa",
-      "ativo": "Colágeno Hidrolisado"
+      "id": "rep_natura_lumina",
+      "nome": "Máscara Capilar Antiqueda e Crescimento Lumina Natura",
+      "ativo": "BioProteína Tripla Ação"
+    },
+    {
+      "id": "rep_elseve_reparacao_total_5",
+      "nome": "Máscara Elseve Reparação Total 5",
+      "ativo": "Complexo de Proteínas e Óleos"
     }
   ],
   "ACIDIFICAR": [
     {
-      "id": "aci_latico",
-      "nome": "Acidificante Capilar Ácido Lático",
-      "ativo": "pH 3.5 + Ácido Lático"
+      "id": "aci_widi_infusao",
+      "nome": "Infusão 2.0 Widi Care",
+      "ativo": "Fórmula para Alta Porosidade"
     },
     {
-      "id": "aci_maca",
-      "nome": "Selante de Cutículas Vinagre de Maçã",
-      "ativo": "Ácido Málico"
+      "id": "aci_kpro_ph_balancer",
+      "nome": "pH Balancer K.Pro",
+      "ativo": "pH 2.2 a 2.8"
     },
     {
-      "id": "aci_hibisco",
-      "nome": "Tônico Selador Extrato de Hibisco",
-      "ativo": "AHAs Naturais"
+      "id": "aci_haskell_supermascara",
+      "nome": "Supermáscara Acidificante Redutor de pH Haskell",
+      "ativo": "Aminoácidos e Óleos"
     }
   ],
   "MANTER_ROTINA": [
     {
-      "id": "man_suave",
-      "nome": "Shampoo Suave de Manutenção Diária",
-      "ativo": "Limpeza Equilibrada (Sem Alteração)"
+      "id": "man_lola_leave_in_selante",
+      "nome": "Leave-in Selante Danos Vorazes Lola Cosmetics",
+      "ativo": "Selagem de Cutículas, Proteção Térmica"
     },
     {
-      "id": "man_aloe",
-      "nome": "Condicionador Leve de Aloe Vera",
-      "ativo": "Hidratação Basal"
+      "id": "man_haskell_liso_forca",
+      "nome": "Defrizante Liso com Força Haskell",
+      "ativo": "Proteção Térmica e Alinhamento"
     },
     {
-      "id": "man_protetor",
-      "nome": "Leave-in Protetor Térmico Leve",
-      "ativo": "Proteção Preventiva"
+      "id": "man_widi_la_vem_sol",
+      "nome": "Lá Vem o Sol Widi Care",
+      "ativo": "Proteção Solar e Térmica"
+    },
+    {
+      "id": "man_amem_defesa_solar",
+      "nome": "Essencial Defesa Solar Amend",
+      "ativo": "Blend de Óleos com Filtro Solar"
+    },
+    {
+      "id": "man_elseve_extraordinario",
+      "nome": "Óleo Extraordinário Elseve",
+      "ativo": "Óleo de Argan, Coco e Cártamo — formador de filme e proteção térmica"
+    },
+    {
+      "id": "man_ox_nutre_3em1",
+      "nome": "Óleo OX Nutre 3 em 1",
+      "ativo": "Blend de Óleos (Cálamo, mirra e oliva) — formador de filme e proteção térmica"
     }
   ]
 }
