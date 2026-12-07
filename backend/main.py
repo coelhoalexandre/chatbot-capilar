@@ -278,7 +278,6 @@ def conversar(req: ChatRequest):
             )
         agente.recomendacoes_ativas = []
 
-    resultado_kmeans = kmeans.classificar(agente.estado)
     regras_apriori = apriori.consultar(agente.estado)
 
     inferidos_apriori = apriori.inferir(agente.estado)
@@ -288,13 +287,20 @@ def conversar(req: ChatRequest):
         atual = agente.estado.get(col)
         if atual is None or valor_minimo > atual:
             deduzidos[col] = valor_minimo
-
     if deduzidos:
         agente.atualizar_estado(deduzidos, origem="apriori")
 
     trechos_conhecimento = buscar_conhecimento(
         _texto_para_busca(agente, req.mensagem), CONHECIMENTO
     )
+
+    kmeans_ignorado = {
+        "cluster_vencedor": None,
+        "distancias": [],
+        "intensidade_rotina": {},
+        "centroide": {},
+        "ignorado": True,
+    }
 
     if (
         _eh_pergunta_conceitual(req.mensagem)
@@ -308,6 +314,7 @@ def conversar(req: ChatRequest):
             "conhecimento_relevante": trechos_conhecimento,
         }
         recomendacoes = []
+        resultado_kmeans = kmeans_ignorado
     elif percepcao.intencao == "sem_queixas" or agente.sem_queixas():
         rec = qlearning.escolher_produto("MANTER_ROTINA")
         agente.recomendacoes_ativas = [rec]
@@ -318,15 +325,16 @@ def conversar(req: ChatRequest):
             "produto_escolhido_qlearning": rec,
         }
         recomendacoes = [rec]
-        resultado_kmeans = {
-            "cluster_vencedor": None,
-            "distancias": [],
-            "intensidade_rotina": {},
-            "centroide": {},
-            "ignorado": True,
-    }
-        recomendacoes = [rec]
-    elif not agente.pronto_para_recomendar() and not atualizacoes_q:
+        resultado_kmeans = kmeans_ignorado
+    elif atualizacoes_q:
+        contexto = {
+            "modo": "feedback",
+            "checklist_atual": agente.estado,
+            "atualizacoes_q": atualizacoes_q,
+        }
+        recomendacoes = []
+        resultado_kmeans = kmeans_ignorado
+    elif not agente.pronto_para_recomendar():
         contexto = {
             "modo": "triagem",
             "checklist_atual": agente.estado,
@@ -334,7 +342,9 @@ def conversar(req: ChatRequest):
             "regras_apriori_sugeridas": regras_apriori,
         }
         recomendacoes = []
+        resultado_kmeans = kmeans_ignorado
     else:
+        resultado_kmeans = kmeans.classificar(agente.estado)
         etapas = definir_etapas_para_recomendar(resultado_kmeans["intensidade_rotina"])
         if etapas[0][0] == "MANTER_ROTINA":
             recomendacoes = [qlearning.escolher_produto("MANTER_ROTINA")]
