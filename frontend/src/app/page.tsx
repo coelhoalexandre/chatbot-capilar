@@ -170,10 +170,13 @@ export default function ChatbotCapilarWorkbench() {
     }
   }
 
-  const sintomasPreenchidos = debugIA
-    ? Object.values(debugIA.checklist).filter((v) => v !== null).length
-    : 0;
-  const qtdMemoria5 = debugIA ? debugIA.historico_5_mensagens.length : 0;
+  const checklist = debugIA?.checklist ?? {};
+  const historico = debugIA?.historico_5_mensagens ?? [];
+
+  const sintomasPreenchidos = Object.values(checklist).filter(
+    (v) => v !== null
+  ).length;
+  const qtdMemoria5 = historico.length;
 
   return (
     <div
@@ -714,9 +717,11 @@ export default function ChatbotCapilarWorkbench() {
                             <h3 className="text-[16px] leading-[22px] font-semibold text-[var(--on-surface)]">
                               2. Agrupamento K-Means (k=4)
                             </h3>
-                            <span className="text-[12px] leading-[16px] tracking-[0.2px] font-semibold bg-[var(--primary-container)] text-[var(--on-primary-container)] rounded-[8px] px-2 py-1">
-                              Cluster {debugIA.kmeans.cluster_vencedor} vencedor
-                            </span>
+                                <span className="text-[12px] leading-[16px] tracking-[0.2px] font-semibold bg-[var(--primary-container)] text-[var(--on-primary-container)] rounded-[8px] px-2 py-1">
+                                  {debugIA?.kmeans?.cluster_vencedor != null
+                                    ? `Cluster ${debugIA.kmeans.cluster_vencedor} vencedor`
+                                    : "Sem análise de cluster"}
+                                </span>
                           </header>
 
                           <p className="text-[13px] leading-[19px] text-[var(--on-surface-variant)]">
