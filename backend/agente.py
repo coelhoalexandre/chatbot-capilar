@@ -6,7 +6,7 @@ class AgenteCapilarEstado:
     def __init__(self):
         self.estado: dict[str, int | None] = {col: None for col in CARACTERISTICAS}
         self.origem: dict[str, str | None] = {col: None for col in CARACTERISTICAS}
-        self.historico: deque[dict[str, str]] = deque(maxlen=5)
+        self.historico: deque[dict[str, str]] = deque(maxlen=6)
         self.recomendacoes_ativas: list[dict] = []
         self.consulta_encerrada: bool = False
 
@@ -77,7 +77,7 @@ class AgenteCapilarEstado:
     def definir_etapa_prioritaria(self, intensidade_rotina: dict[str, float]) -> tuple[str, float]:
         etapa_max = max(intensidade_rotina, key=intensidade_rotina.get)
         nota_max = intensidade_rotina[etapa_max]
-        if nota_max <= 1.0:
+        if nota_max <= 1.75:
             return "MANTER_ROTINA", nota_max
         return etapa_max, nota_max
 
@@ -95,7 +95,7 @@ class AgenteCapilarEstado:
         agente = cls()
         agente.estado = dados.get("estado", {col: None for col in CARACTERISTICAS})
         agente.origem = dados.get("origem", {col: None for col in CARACTERISTICAS})
-        agente.historico = deque(dados.get("historico", []), maxlen=5)
+        agente.historico = deque(dados.get("historico", []), maxlen=6)
         agente.recomendacoes_ativas = dados.get("recomendacoes_ativas", [])
         agente.consulta_encerrada = dados.get("consulta_encerrada", False)
         return agente
