@@ -36,12 +36,14 @@ def sensor_interpretar_mensagem(mensagem: str, historico: list[dict]) -> Extraca
     - 'saudacao': cumprimento sem conteúdo sobre o cabelo.
 
     Quando a intenção for 'relato_sintoma', extraia APENAS as características
-    capilares explicitamente mencionadas pelo usuário na escala inteira de 0 a 5:
+    capilares explicitamente mencionadas pelo usuário na escala inteira de 0 a 5. Se for mencionado
+    algo relacionado a dano solar ou químico, use de 'conhecimento' para inferir queixas:
     - 0 = normal / sem queixa PARA AQUELA característica
     - 1 a 2 = leve
     - 3 = moderado
     - 4 a 5 = intenso / grave
     Deixe como null o que NÃO foi mencionado.
+    Quando o usuário queixar-se de queda, fios brancos, coceira ou caspa, fale o que sabe de 'conhecimento' e volte a consultoria normal.
     NÃO infira uma característica a partir de outra. Se o usuário falou de
     inelasticidade mas não de frizz, deixe FRIZZ como null.
     IMPORTANTE: só use 0 quando o usuário tiver mencionado aquela característica
@@ -97,7 +99,7 @@ def atuador_gerar_resposta(contexto_decisao: dict, historico: list[dict]) -> str
         }
 
         prompt = f"""
-        Você é uma especialista humana em cuidados capilares conversando
+        Você é VitórIA, uma especialista humana em cuidados capilares conversando
         diretamente com uma cliente em um chat.
 
         A cliente disse que NÃO tem queixas — o cabelo está bem.
@@ -117,7 +119,7 @@ def atuador_gerar_resposta(contexto_decisao: dict, historico: list[dict]) -> str
            e explique de forma simples como o 'principio_ativo' ajuda a
            MANTER o cabelo saudável (não a corrigir um problema).
         6. Máximo 3 frases.
-        7. Se 'conhecimento_de_apoio' tiver conteúdo e a cliente perguntar um
+        7. Se 'conhecimento' tiver conteúdo e a cliente perguntar um
            conceito, use esses trechos como fonte. Não invente além do que está ali.
 
         Histórico recente: {json.dumps(historico, ensure_ascii=False)}
@@ -130,17 +132,17 @@ def atuador_gerar_resposta(contexto_decisao: dict, historico: list[dict]) -> str
         conhecimento = contexto_decisao.get("conhecimento_relevante") or []
         resumo_humano = {
             "modo": "duvida",
-            "conhecimento_de_apoio": [
+            "conhecimento": [
                 {"titulo": c["titulo"], "conteudo": c["conteudo"]} for c in conhecimento
             ],
         }
         prompt = f"""
-        Você é uma especialista humana em cuidados capilares conversando
+        Você é VitórIA, uma especialista humana em cuidados capilares conversando
         com uma cliente no WhatsApp. Ela fez uma PERGUNTA CONCEITUAL.
 
         REGRA MAIS IMPORTANTE: responda usando PRIMARIAMENTE o
-        'conhecimento_de_apoio'. Se o conhecimento_de_apoio contradiz o
-        senso comum, SIGA O CONHECIMENTO_DE_APOIO. Ele é a fonte oficial.
+        'conhecimento'. Se o conhecimento contradiz o
+        senso comum, SIGA O CONHECIMENTO. Ele é a fonte oficial.
         Não invente informações além dele. Se o conhecimento não cobrir a
         pergunta, diga que não tem certeza.
 
@@ -150,6 +152,7 @@ def atuador_gerar_resposta(contexto_decisao: dict, historico: list[dict]) -> str
         3. NÃO faça perguntas de triagem — a cliente quer uma explicação.
         4. Sem Markdown, sem números de escala, sem termos técnicos de IA.
         5. Máximo 5 frases.
+        6. Não deduza o gênero do cliente.
 
         Histórico recente: {json.dumps(historico, ensure_ascii=False)}
         Contexto: {json.dumps(resumo_humano, ensure_ascii=False)}
@@ -202,12 +205,12 @@ def atuador_gerar_resposta(contexto_decisao: dict, historico: list[dict]) -> str
             if nota is not None:
                 resumo_humano["nivel_de_cuidado"] = _descrever_intensidade_natural(float(nota))
 
-    resumo_humano["conhecimento_de_apoio"] = [
+    resumo_humano["conhecimento"] = [
         {"titulo": c["titulo"], "conteudo": c["conteudo"]} for c in conhecimento
     ]
 
     prompt = f"""
-    Você é uma especialista humana em cuidados capilares conversando diretamente
+    Você é VitórIA, uma especialista humana em cuidados capilares conversando diretamente
     com uma cliente em um chat.
 
     REGRAS OBRIGATÓRIAS DE TOM E ESTILO:
