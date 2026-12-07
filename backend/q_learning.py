@@ -7,17 +7,22 @@ class QLearningPuro:
     def __init__(self, caminho_catalogo: Path, caminho_qtable: Path, alpha: float = 0.1, gamma: float = 0.5, epsilon: float = 0.15):
         self.catalogo = json.loads(caminho_catalogo.read_text(encoding="utf-8"))
         self.caminho_qtable = caminho_qtable
-        self.alpha = alpha      # taxa de aprendizagem (slide)
-        self.gamma = gamma      # fator de desconto (slide)
-        self.epsilon = epsilon  # Gerador de Problemas / exploração (slide)
+        self.alpha = alpha     
+        self.gamma = gamma      
+        self.epsilon = epsilon  
         self.q_table = self._carregar_ou_inicializar()
 
     def _carregar_ou_inicializar(self) -> dict[str, dict[str, float]]:
-        if self.caminho_qtable.is_file():
-            return json.loads(self.caminho_qtable.read_text(encoding="utf-8"))
         tabela = {}
+        if self.caminho_qtable.is_file():
+            tabela = json.loads(self.caminho_qtable.read_text(encoding="utf-8"))
+
         for estado, produtos in self.catalogo.items():
-            tabela[estado] = {prod["id"]: 0.0 for prod in produtos}
+            ids_catalogo = {p["id"] for p in produtos}
+            atuais = tabela.get(estado, {})
+            tabela[estado] = {
+                pid: atuais.get(pid, 0.0) for pid in ids_catalogo
+            }
         self._salvar(tabela)
         return tabela
 
@@ -28,7 +33,6 @@ class QLearningPuro:
         produtos = self.catalogo[estado_etapa]
         scores = self.q_table[estado_etapa]
 
-        # Gerador de Problemas (Exploração vs Explotação)
         if random.random() < self.epsilon:
             escolhido = random.choice(produtos)
             modo = "exploracao"
