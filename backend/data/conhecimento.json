@@ -19,7 +19,7 @@
   },
   {
     "id": "quebra",
-    "termos": ["quebra", "quebrado", "queda", "fio quebradiço"],
+    "termos": ["quebra", "quebrado", "fio quebradiço"],
     "titulo": "Quebra capilar",
     "conteudo": "Quebra é a ruptura do fio, geralmente por falta de elasticidade, dano químico (descoloração, alisamento) ou atrito mecânico. Reparação com proteínas (queratina, aminoácidos) reconstrói a fibra; sem reparo, a quebra piora progressivamente."
   },
@@ -81,6 +81,12 @@
       "id": "dano_solar",
       "termos": ["sol", "solar", "radiação", "uv", "uva", "uvb", "praia", "piscina", "verão"],
       "titulo": "Dano solar capilar",
-      "conteudo": "A radiação UVA e UVB degrada a queratina e os lipídios do fio. Isso acelera o ressecamento, abre a cutícula (aumentando a porosidade), deixa o fio mais quebradiço e sem elasticidade, e piora frizz e aspereza. Cabelos tingidos também desbotam. A proteção solar capilar (leave-in com filtro UV, chapéu, evitar sol das 10h às 16h) previne o dano. Se o fio já está danificado pelo sol, a rotina deve incluir nutrição e reparação. Proteção solar diária sempre."
+      "conteudo": "A radiação UVA e UVB degrada a queratina e os lipídios do fio. Isso acelera o ressecamento, abre a cutícula (aumentando a porosidade), deixa o fio mais quebradiço e sem elasticidade, e piora frizz e aspereza. Cabelos tingidos também desbotam. A proteção solar capilar (leave-in com filtro UV, chapéu, evitar sol das 10h às 16h) previne o dano. Se o fio já está danificado pelo sol, a rotina deve incluir nutrição e reparação, além de proteção solar diária."
+    },
+    {
+      "id": "couro_cabeludo",
+      "termos": ["couro", "foliculo", "couro cabeludo", "coceira", "caspa", "coçar", "branco", "crescimento", "queda", "afinamento"],
+      "titulo": "Questões do couro cabeludo",
+      "conteudo": "As questões que envolvem o couro cabeludo (caspa, crescimento, queda, aparecimento de fios brancos, afinamento) não dizem a respeito ao escopo da consultora especialista de cuidados capilares. Procurar dermatologista. Os motivos para questões assim podem ser várias, como estresse, má higiene, desequilíbrios hormonais ou genética."
     }
 ]
