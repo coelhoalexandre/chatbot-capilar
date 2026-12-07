@@ -1,0 +1,80 @@
+[
+  {
+    "id": "porosidade",
+    "termos": ["porosidade", "poroso", "opaco", "cutícula"],
+    "titulo": "Porosidade capilar",
+    "conteudo": "Porosidade é a capacidade do fio de absorver e reter água. Cabelos porosos têm cutículas abertas, absorvem rápido mas perdem umidade com facilidade, ficando opacos e armados. Tratamentos com ativos selantes e acidificação ajudam a fechar a cutícula."
+  },
+  {
+    "id": "ressecamento",
+    "termos": ["ressecamento", "ressecado", "seco", "seca", "desidratado"],
+    "titulo": "Ressecamento capilar",
+    "conteudo": "Ressecamento é a perda de água e lipídios do fio. Causa falta de brilho, sedosidade e pode causar porosidade dependendo do grau e caso não seja tratado. Nutrição com óleos e manteigas repõe lipídios, que é o que faz um cabelo ser 'hidratado'."
+  },
+  {
+    "id": "frizz",
+    "termos": ["frizz", "frisado", "armado"],
+    "titulo": "Frizz",
+    "conteudo": "Frizz é o arrepiado do fio. Pode ser causado por diversos fatores, como dano cuticular, ressecamento ou contato excessivo com a umidade do ar."
+  },
+  {
+    "id": "quebra",
+    "termos": ["quebra", "quebrado", "queda", "fio quebradiço"],
+    "titulo": "Quebra capilar",
+    "conteudo": "Quebra é a ruptura do fio, geralmente por falta de elasticidade, dano químico (descoloração, alisamento) ou atrito mecânico. Reparação com proteínas (queratina, aminoácidos) reconstrói a fibra; sem reparo, a quebra piora progressivamente."
+  },
+  {
+    "id": "inelasticidade",
+    "termos": ["inelasticidade", "elástico", "elástica", "duro", "rígido"],
+    "titulo": "Inelasticidade",
+    "conteudo": "Inelasticidade é a perda de elasticidade do fio: ele estica pouco e quebra fácil. Surge de excesso de química ou desequilíbrio proteico. Reparação proteica devolve flexibilidade; excesso de proteína, porém, endurece o fio."
+  },
+  {
+    "id": "aspereza",
+    "termos": ["aspereza", "áspero", "rugoso", "textura"],
+    "titulo": "Aspereza",
+    "conteudo": "Aspereza é a sensação rugosa ao toque, causada por cutículas levantadas ou danificadas. Acidificação sela a cutícula e devolve maciez; nutrição complementa com lipídios."
+  },
+  {
+    "id": "nutricao",
+    "termos": ["nutrição", "nutrir", "óleo", "manteiga", "lipídio"],
+    "titulo": "Nutrição capilar",
+    "conteudo": "Nutrição repõe lipídios na fibra. Indicada especialmente para ressecamento, mas auxiliam na aspereza e no frizz. Cabelos que precisam de 'hidratação' na verdade precisam de nutrição."
+  },
+  {
+    "id": "reparacao",
+    "termos": ["reparação", "reparar", "proteína", "queratina", "aminoácido"],
+    "titulo": "Reparação capilar",
+    "conteudo": "Reparação repõe proteínas (queratina, aminoácidos, peptídeos) e reconstrói a fibra danificada. Indicada para quebra, inelasticidade e dano químico. Excesso de proteína endurece o fio."
+  },
+  {
+    "id": "acidificacao",
+    "termos": ["acidificação", "acidificar", "ph", "cutícula selada"],
+    "titulo": "Acidificação",
+    "conteudo": "Acidificação ajusta o pH do fio para o lado ácido, fechando a cutícula. Resulta em brilho, maciez e menos frizz. É tratamento de manutenção e selagem, não repõe lipídios nem proteína."
+  },
+  {
+    "id": "manutencao",
+    "termos": ["manutenção", "manter", "rotina saudável", "cabelo saudável"],
+    "titulo": "Manutenção da rotina",
+    "conteudo": "Quando o cabelo está saudável, a rotina de manutenção preserva o equilíbrio: limpeza suave ou pesada dependendo do acúmulo de produtos e sujeira no fio e couro cabeludo, acidificação, nutrição e reparação periódicos para selar a cutícula, munir o cabelo de lipídios e tratar danos, respectivamente. O uso diário de um protetor, geralmente um óleo siliconado, é essencial pra proteger os fios dos danos diários."
+  },
+  {
+    "id": "quimica",
+    "termos": ["química", "descoloração", "relaxamento", "botox", "progressiva", "alisamento", "pintar", "coloração"],
+    "titulo": "Química capilar",
+    "conteudo": "Procedimentos que alteram a estrutura interna, a forma ou a cor dos fios. É recomendado que haja um cuidado especial antes e depois de uma química, pois danificam o cabelo de uma maneira geral. Logo após um procedimento químico, é recomendado que se faça uma acidificação para reequilibrar o pH do fio, selando as cutículas e tratamentos. Algumas químicas, como a descoloração total, danificam mais que outras."
+  },
+  {
+    "id": "hidratacao",
+    "termos": ["hidratar", "hidratação", "ressecamento", "hidratacao", "hidratado"],
+    "titulo": "Hidratação",
+    "conteudo": "Quimicamente, a água rompe as ligações de hidrogênio da queratina, altera o pH do fio e interage com os íons minerais e lipídios, deixando a estrutura capilar temporariamente mais inchada, flexível e vulnerável.  O cabelo já absorve o suficiende de água naturalmente da umidade do ar ou durante a lavagem. Para que um cabelo fique 'hidratado' (não fique ressecado), na verdade, ele precisa estar nutrido."
+  },
+  {
+    "id": "umectacao",
+    "termos": ["umectar", "umectação", "banho de óleos"],
+    "titulo": "Umectação",
+    "conteudo": "Popularmente no âmbito capilar, não tem o significado literal. Normalmente refere-se a aplicar bastante lipídios em seu cabelo e deixar agir por minutos ou horas para que haja uma melhor absorção como um tratamento potente de nutrição. Serve como pré-shampoo, também."
+  }
+]
