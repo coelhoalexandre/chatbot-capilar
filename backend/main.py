@@ -35,8 +35,9 @@ CONHECIMENTO = carregar_conhecimento(DIR_DADOS / "conhecimento.json")
 base_treino = carregar_base_unificada(DIR_DADOS)
 validar_modelo()
 
-kmeans = KMeansPuro(k=4, semente=42)
+kmeans = KMeansPuro(k=6, semente=42)
 kmeans.treinar(base_treino)
+print(f"[kmeans] tamanhos dos clusters: {kmeans.tamanhos_clusters}")
 
 apriori = AprioriTidPuro(suporte_min=0.85, confianca_min=0.70, max_tam=3)
 apriori.treinar(base_treino)
@@ -47,7 +48,7 @@ qlearning = QLearningPuro(DIR_DADOS / "catalogo_produtos.json", DIR_DADOS / "q_t
 REGRAS_DOMINIO = [
     (lambda c: (c.get("INELASTICIDADE") or 0) >= 1, "QUEBRA", ">=1"),
     (lambda c: (c.get("INELASTICIDADE") or 0) >= 3, "QUEBRA", ">=3"),
-    (lambda c: (c.get("RESSECAMENTO") or 0) >= 3, "POROSIDADE", "<=3"),
+    (lambda c: (c.get("RESSECAMENTO") or 0) >= 3, "POROSIDADE", ">=2"),
     (
         lambda c: (c.get("QUEBRA") or 0) >= 1 or (c.get("POROSIDADE") or 0) >= 1,
         "FRIZZ",
@@ -61,7 +62,7 @@ REGRAS_INCREMENTAIS = [
     ("POROSIDADE", "FRIZZ", 1),
 ]
 
-LIMIAR_SECUNDARIA = 2.5
+LIMIAR_SECUNDARIA = 1.75
 MAX_ETAPAS = 3
 
 
@@ -108,7 +109,7 @@ def definir_etapas_para_recomendar(
         if etapa != "MANTER_ROTINA"
     ]
     etapas.sort(key=lambda x: x[1], reverse=True)
-    if not etapas or etapas[0][1] <= 1.0:
+    if not etapas or etapas[0][1] <= 1.75:
         nota = etapas[0][1] if etapas else 0.0
         return [("MANTER_ROTINA", nota)]
 
@@ -221,12 +222,13 @@ def conversar(req: ChatRequest):
                 "debug_ia": {
                     "checklist": agente.estado,
                     "origem": agente.origem,
-                    "historico_5_mensagens": list(agente.historico),
+                    "historico_6_mensagens": list(agente.historico),
                     "kmeans": {
                         "cluster_vencedor": None,
                         "distancias": [],
                         "intensidade_rotina": {},
                         "centroide": {},
+                        "ignorado": True,
                     },
                     "regras_apriori": [],
                     "deduzidos": {},
@@ -249,11 +251,14 @@ def conversar(req: ChatRequest):
         except Exception:
             percepcao = ExtracaoSensor(intencao="saudacao")
 
-    brutos_llm = {
-        col: getattr(percepcao, col)
-        for col in CARACTERISTICAS
-        if getattr(percepcao, col) is not None
-    }
+    if percepcao.intencao == "relato_sintoma":
+        brutos_llm = {
+            col: getattr(percepcao, col)
+            for col in CARACTERISTICAS
+            if getattr(percepcao, col) is not None
+        }
+    else:
+        brutos_llm = {}
 
     com_regras = aplicar_regras_dominio(brutos_llm)
     com_regras = aplicar_regras_incrementais(com_regras)
@@ -280,15 +285,19 @@ def conversar(req: ChatRequest):
 
     regras_apriori = apriori.consultar(agente.estado)
 
-    inferidos_apriori = apriori.inferir(agente.estado)
-    deduzidos: dict[str, int] = {}
-    for col, info in inferidos_apriori.items():
-        valor_minimo = info["valor_minimo"]
-        atual = agente.estado.get(col)
-        if atual is None or valor_minimo > atual:
-            deduzidos[col] = valor_minimo
-    if deduzidos:
-        agente.atualizar_estado(deduzidos, origem="apriori")
+    if percepcao.intencao == "relato_sintoma":
+        inferidos_apriori = apriori.inferir(agente.estado)
+        deduzidos: dict[str, int] = {}
+        for col, info in inferidos_apriori.items():
+            valor_minimo = info["valor_minimo"]
+            atual = agente.estado.get(col)
+            if atual is None or valor_minimo > atual:
+                deduzidos[col] = valor_minimo
+        if deduzidos:
+            agente.atualizar_estado(deduzidos, origem="apriori")
+    else:
+        inferidos_apriori = {}
+        deduzidos = {}
 
     trechos_conhecimento = buscar_conhecimento(
         _texto_para_busca(agente, req.mensagem), CONHECIMENTO
