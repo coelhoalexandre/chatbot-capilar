@@ -2,10 +2,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
 
-// ============================================================================
-// TIPAGEM DOS DADOS RETORNADOS PELO BACKEND (PYTHON PURO)
-// ============================================================================
-
 interface MensagemChat {
   role: "user" | "assistant";
   content: string;
@@ -17,10 +13,11 @@ interface DistanciaCluster {
 }
 
 interface ResultadoKMeans {
-  cluster_vencedor: number;
+  cluster_vencedor: number | null;
   distancias: DistanciaCluster[];
   intensidade_rotina: Record<string, number>;
   centroide: Record<string, number>;
+  ignorado?: boolean;
 }
 
 interface RegraApriori {
@@ -30,13 +27,15 @@ interface RegraApriori {
   confianca: number;
 }
 
+interface ProdutoQ {
+  id: string;
+  nome: string;
+  ativo: string;
+}
+
 interface RecomendacaoQLearning {
   etapa: string;
-  produto: {
-    id: string;
-    nome: string;
-    ativo: string;
-  };
+  produto: ProdutoQ;
   q_valor: number;
   modo: "exploracao" | "explotacao";
 }
@@ -49,12 +48,17 @@ interface AtualizacaoQ {
 
 interface DebugIA {
   checklist: Record<string, number | null>;
+  origem?: Record<string, string | null>;
   historico_5_mensagens: MensagemChat[];
   kmeans: ResultadoKMeans;
   regras_apriori: RegraApriori[];
-  recomendacao: RecomendacaoQLearning | null;
+  recomendacoes: RecomendacaoQLearning[];
   q_table: Record<string, Record<string, number>>;
-  atualizacao_q: AtualizacaoQ | null;
+  atualizacoes_q: AtualizacaoQ[];
+  consulta_encerrada?: boolean;
+  conhecimento_relevante?: { titulo: string; conteudo: string }[];
+  deduzidos?: Record<string, number>;
+  inferidos_apriori?: Record<string, { faixa: string; valor_minimo: number; confianca: number }>;
 }
 
 type AbaTecnica = "todos" | "checklist" | "kmeans" | "apriori" | "qtable";
@@ -69,18 +73,23 @@ const CARACTERISTICAS_ORDEM = [
 ];
 
 const NOMES_PRODUTOS: Record<string, string> = {
-  nut_argan: "Óleo de Argan Puro",
-  nut_karite: "Manteiga de Karité",
-  nut_abacate: "Óleo de Abacate",
-  rep_queratina: "Queratina Hidrolisada",
-  rep_amino: "Aminoácidos da Seda",
-  rep_colageno: "Colágeno Hidrolisado",
-  aci_latico: "Ácido Lático pH 3.5",
-  aci_maca: "Vinagre de Maçã",
-  aci_hibisco: "Extrato de Hibisco",
-  man_suave: "Shampoo Suave Diário",
-  man_aloe: "Condicionador Aloe Vera",
-  man_protetor: "Leave-in Protetor Leve",
+  nut_lola_morte_subita: "Máscara Morte Súbita Lola",
+  nut_eudora_siage_nutri: "Máscara Nutri Siàge Eudora",
+  nut_boticario_match: "Máscara Match Nutrição O Boticário",
+  nut_widi_butter_oil: "Máscara Butter Oil Widi",
+  rep_haskell_bendito: "Máscara Bendito Seja Haskell",
+  rep_vult_fortalecimento: "Máscara Fortalecedora Vult",
+  rep_natura_lumina: "Máscara Lumina Natura",
+  rep_elseve_reparacao_total_5: "Máscara Elseve Reparação Total 5",
+  aci_widi_infusao: "Infusão 2.0 Widi Care",
+  aci_kpro_ph_balancer: "pH Balancer K.Pro",
+  aci_haskell_supermascara: "Supermáscara Acidificante Haskell",
+  man_lola_leave_in_selante: "Leave-in Selante Lola",
+  man_haskell_liso_forca: "Defrizante Liso com Força Haskell",
+  man_widi_la_vem_sol: "Lá Vem o Sol Widi Care",
+  man_amem_defesa_solar: "Essencial Defesa Solar Amend",
+  man_elseve_extraordinario: "Óleo Extraordinário Elseve",
+  man_ox_nutre_3em1: "Óleo OX Nutre 3 em 1",
 };
 
 const EXEMPLOS_RAPIDOS = [
@@ -96,7 +105,7 @@ export default function ChatbotCapilarWorkbench() {
     {
       role: "assistant",
       content:
-        "Olá! Sou sua consultora especialista em cuidados capilares. Me conte como está o seu cabelo hoje (por exemplo, se sente ressecamento, frizz, quebra ou porosidade) para eu te indicar o melhor cuidado.",
+        "Olá! Me chamo VitórIA. Sou sua consultora especialista em cuidados capilares. Me conte como está o seu cabelo hoje (por exemplo, se sente ressecamento, frizz, quebra ou porosidade) para eu te indicar o melhor cuidado.",
     },
   ]);
   const [input, setInput] = useState<string>("");
@@ -172,11 +181,17 @@ export default function ChatbotCapilarWorkbench() {
 
   const checklist = debugIA?.checklist ?? {};
   const historico = debugIA?.historico_5_mensagens ?? [];
+  const recomendacoes = debugIA?.recomendacoes ?? [];
+  const recomendacaoPrincipal = recomendacoes[0] ?? null;
+  const atualizacoesQ = debugIA?.atualizacoes_q ?? [];
+  const atualizacaoQPrincipal = atualizacoesQ[0] ?? null;
+  const kmeans = debugIA?.kmeans ?? null;
+  const kmeansIgnorado = kmeans?.ignorado === true || kmeans?.cluster_vencedor == null;
 
   const sintomasPreenchidos = Object.values(checklist).filter(
     (v) => v !== null
   ).length;
-  const qtdMemoria5 = historico.length;
+  const qtdMemoria = historico.length;
 
   return (
     <div
@@ -273,9 +288,7 @@ export default function ChatbotCapilarWorkbench() {
         }
       `}</style>
 
-      {/* ===================================================================
-          CABEÇALHO SUPERIOR (SLIM & EDITORIAL)
-         =================================================================== */}
+      {/* CABEÇALHO SUPERIOR */}
       <header className="sticky top-0 z-20 bg-[var(--surface)] border-b border-[var(--outline-variant)] px-6 py-2">
         <div className="max-w-[1520px] mx-auto flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
@@ -287,34 +300,27 @@ export default function ChatbotCapilarWorkbench() {
             </div>
             <div className="flex flex-col">
               <h1 className="font-editorial text-[20px] leading-[26px] font-semibold text-[var(--on-surface)]">
-                Consultora Especialista Capilar
+                VitórIA - Consultora Especialista Capilar
               </h1>
               <p className="text-[13px] leading-[19px] text-[var(--on-surface-variant)]">
-                Análise personalizada de rotina e recomendação de produtos
+                Análise personalizada de rotina, recomendação de produtos e esclarecimento de dúvidas
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            {/* Alternar Modo Claro / Escuro */}
             <button
               type="button"
               onClick={() => setModoEscuro((prev) => !prev)}
-              aria-label={
-                modoEscuro ? "Ativar modo claro" : "Ativar modo escuro"
-              }
+              aria-label={modoEscuro ? "Ativar modo claro" : "Ativar modo escuro"}
               title={modoEscuro ? "Ativar modo claro" : "Ativar modo escuro"}
               className="inline-flex items-center justify-center w-9 h-9 bg-[var(--surface-container-lowest)] text-[var(--on-surface)] border border-[var(--outline-variant)] hover:bg-[var(--surface-container-low)] rounded-[8px] transition-colors duration-150 cursor-pointer"
             >
-              <span
-                className="material-symbols-outlined text-[18px]"
-                aria-hidden="true"
-              >
+              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                 {modoEscuro ? "light_mode" : "dark_mode"}
               </span>
             </button>
 
-            {/* Botão Detalhes Técnicos */}
             <button
               type="button"
               onClick={() => setMostrarDetalhes((prev) => !prev)}
@@ -326,20 +332,14 @@ export default function ChatbotCapilarWorkbench() {
                   : "bg-[var(--surface-container-lowest)] text-[var(--on-surface)] border-[var(--outline-variant)] hover:bg-[var(--surface-container-low)]"
               }`}
             >
-              <span
-                className="material-symbols-outlined text-[18px] text-[var(--primary)]"
-                aria-hidden="true"
-              >
+              <span className="material-symbols-outlined text-[18px] text-[var(--primary)]" aria-hidden="true">
                 code
               </span>
               <span>
-                {mostrarDetalhes
-                  ? "Ocultar detalhes técnicos"
-                  : "Detalhes técnicos"}
+                {mostrarDetalhes ? "Ocultar detalhes técnicos" : "Detalhes técnicos"}
               </span>
             </button>
 
-            {/* Botão Nova Consulta */}
             <button
               type="button"
               onClick={iniciarNovaSessao}
@@ -351,9 +351,6 @@ export default function ChatbotCapilarWorkbench() {
         </div>
       </header>
 
-      {/* ===================================================================
-          CORPO PRINCIPAL: CHAT CENTRALIZADO OU SPLIT COM INSPETOR TÉCNICO
-         =================================================================== */}
       <main
         className={`flex-1 w-full mx-auto px-6 py-6 transition-all duration-200 ${
           mostrarDetalhes
@@ -361,21 +358,15 @@ export default function ChatbotCapilarWorkbench() {
             : "max-w-[760px] flex flex-col gap-6"
         }`}
       >
-        {/* ================================================================
-            ÁREA DE CONVERSA
-           ================================================================ */}
+        {/* ÁREA DE CONVERSA */}
         <section
           className={`flex flex-col justify-between gap-4 flex-1 h-[calc(100vh-6.25rem)] min-h-[620px] ${
             mostrarDetalhes ? "lg:col-span-5" : "w-full"
           }`}
         >
-          {/* Barra discreta de status */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[var(--outline-variant)]">
             <div className="flex items-center gap-2">
-              <span
-                className="w-2 h-2 rounded-full bg-[var(--success)]"
-                aria-hidden="true"
-              />
+              <span className="w-2 h-2 rounded-full bg-[var(--success)]" aria-hidden="true" />
               <span className="text-[12px] leading-[16px] tracking-[0.2px] font-semibold text-[var(--on-surface-variant)]">
                 Atendimento ativo
               </span>
@@ -390,10 +381,10 @@ export default function ChatbotCapilarWorkbench() {
                   {sessionId}
                 </span>
                 <span
-                  title="Janela deslizante deque(maxlen=5)"
+                  title="Janela deslizante de memória"
                   className="font-mono-tabular text-[12px] leading-[16px] bg-[var(--primary-container)] text-[var(--on-primary-container)] rounded-[8px] px-2 py-1"
                 >
-                  Memória: {qtdMemoria5}/5
+                  Memória: {qtdMemoria}/6
                 </span>
                 <span
                   title="Atributos preenchidos na checklist interna"
@@ -405,7 +396,6 @@ export default function ChatbotCapilarWorkbench() {
             )}
           </div>
 
-          {/* Fluxo de Mensagens (Editorial: Consultora no papel, Usuário em pílula) */}
           <div className="flex-1 flex flex-col gap-6 overflow-y-auto pr-1">
             {mensagens.map((msg, idx) =>
               msg.role === "user" ? (
@@ -443,10 +433,7 @@ export default function ChatbotCapilarWorkbench() {
 
             {erroApi && (
               <div className="bg-[var(--error-container)] text-[var(--on-error-container)] rounded-[8px] p-3 text-[13px] leading-[19px] flex items-start gap-2">
-                <span
-                  className="material-symbols-outlined text-[18px] shrink-0 mt-0.5"
-                  aria-hidden="true"
-                >
+                <span className="material-symbols-outlined text-[18px] shrink-0 mt-0.5" aria-hidden="true">
                   error
                 </span>
                 <span>
@@ -459,9 +446,7 @@ export default function ChatbotCapilarWorkbench() {
             <div ref={fimChatRef} />
           </div>
 
-          {/* Bloco inferior: Sugestões + Barra de Feedback + Compositor Flutuante */}
           <div className="flex flex-col gap-2 pt-2">
-            {/* Sugestões Rápidas no início da conversa */}
             {mensagens.length <= 2 && (
               <div className="flex flex-col gap-1.5 bg-[var(--surface-container-low)] border border-[var(--outline-variant)] rounded-[12px] p-4">
                 <p className="text-[12px] leading-[16px] tracking-[0.2px] font-semibold text-[var(--on-surface-variant)]">
@@ -483,13 +468,12 @@ export default function ChatbotCapilarWorkbench() {
               </div>
             )}
 
-            {/* Barra de Feedback da Recomendação */}
-            {debugIA?.recomendacao && !carregando && (
+            {recomendacoes.length > 0 && !carregando && (
               <div className="flex flex-wrap items-center justify-between gap-2 bg-[var(--surface-container-low)] border border-[var(--outline-variant)] rounded-[12px] px-4 py-2">
                 <p className="text-[13px] leading-[19px] text-[var(--on-surface-variant)] truncate">
                   O que achou de{" "}
                   <strong className="font-semibold text-[var(--on-surface)]">
-                    {debugIA.recomendacao.produto.nome}
+                    {recomendacoes.map((r) => r.produto.nome).join(", ")}
                   </strong>
                   ?
                 </p>
@@ -503,10 +487,7 @@ export default function ChatbotCapilarWorkbench() {
                     }
                     className="inline-flex items-center gap-1 bg-[var(--success-container)] text-[var(--on-success-container)] hover:opacity-90 rounded-[8px] px-2.5 py-1 text-[12px] leading-[16px] tracking-[0.2px] font-semibold transition-opacity duration-150 cursor-pointer"
                   >
-                    <span
-                      className="material-symbols-outlined text-[16px]"
-                      aria-hidden="true"
-                    >
+                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                       thumb_up
                     </span>
                     <span>Gostei</span>
@@ -519,10 +500,7 @@ export default function ChatbotCapilarWorkbench() {
                     }
                     className="inline-flex items-center gap-1 bg-[var(--error-container)] text-[var(--on-error-container)] hover:opacity-90 rounded-[8px] px-2.5 py-1 text-[12px] leading-[16px] tracking-[0.2px] font-semibold transition-opacity duration-150 cursor-pointer"
                   >
-                    <span
-                      className="material-symbols-outlined text-[16px]"
-                      aria-hidden="true"
-                    >
+                    <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
                       thumb_down
                     </span>
                     <span>Não deu certo</span>
@@ -531,7 +509,6 @@ export default function ChatbotCapilarWorkbench() {
               </div>
             )}
 
-            {/* Compositor Flutuante */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -558,10 +535,7 @@ export default function ChatbotCapilarWorkbench() {
                 aria-label="Enviar mensagem"
                 className="inline-flex items-center justify-center w-9 h-9 bg-[var(--primary)] text-[var(--on-primary)] hover:opacity-90 disabled:opacity-40 rounded-[8px] transition-opacity duration-150 shrink-0 cursor-pointer disabled:cursor-not-allowed"
               >
-                <span
-                  className="material-symbols-outlined text-[18px]"
-                  aria-hidden="true"
-                >
+                <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                   arrow_upward
                 </span>
               </button>
@@ -569,17 +543,12 @@ export default function ChatbotCapilarWorkbench() {
           </div>
         </section>
 
-        {/* ================================================================
-            PAINEL DE DETALHES TÉCNICOS (ESTILO CADERNO DE LABORATÓRIO)
-           ================================================================ */}
+        {/* PAINEL DE DETALHES TÉCNICOS */}
         {mostrarDetalhes && (
           <aside className="lg:col-span-7 flex flex-col gap-4 bg-[var(--surface-container-low)] border border-[var(--outline-variant)] rounded-[12px] p-6 overflow-y-auto lg:h-[calc(100vh-6.25rem)]">
             {!debugIA ? (
               <div className="flex-1 bg-[var(--surface-container-lowest)] border border-dashed border-[var(--outline-variant)] rounded-[10px] flex flex-col items-center justify-center p-8 text-center gap-2">
-                <span
-                  className="material-symbols-outlined text-[28px] text-[var(--primary)]"
-                  aria-hidden="true"
-                >
+                <span className="material-symbols-outlined text-[28px] text-[var(--primary)]" aria-hidden="true">
                   science
                 </span>
                 <h2 className="font-editorial text-[20px] leading-[26px] font-semibold text-[var(--on-surface)]">
@@ -593,7 +562,6 @@ export default function ChatbotCapilarWorkbench() {
               </div>
             ) : (
               <>
-                {/* Cabeçalho do Inspetor + Abas */}
                 <div className="flex flex-col gap-2 border-b border-[var(--outline-variant)] pb-2">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h2 className="font-editorial text-[20px] leading-[26px] font-semibold text-[var(--on-surface)]">
@@ -604,7 +572,6 @@ export default function ChatbotCapilarWorkbench() {
                     </span>
                   </div>
 
-                  {/* Abas Horizontais */}
                   <div
                     role="tablist"
                     aria-label="Estágios do pipeline de IA"
@@ -640,7 +607,6 @@ export default function ChatbotCapilarWorkbench() {
                   </div>
                 </div>
 
-                {/* GRADE SUPERIOR: 1. ESTADO INTERNO + 2. K-MEANS */}
                 {(abaAtiva === "todos" ||
                   abaAtiva === "checklist" ||
                   abaAtiva === "kmeans") && (
@@ -651,7 +617,6 @@ export default function ChatbotCapilarWorkbench() {
                         : "grid-cols-1"
                     }`}
                   >
-                    {/* ESTÁGIO 1: CHECKLIST INTERNA (0–5) */}
                     {(abaAtiva === "todos" || abaAtiva === "checklist") && (
                       <article className="bg-[var(--surface-container-lowest)] border border-[var(--outline-variant)] rounded-[10px] p-4 flex flex-col gap-3">
                         <header className="flex items-baseline justify-between gap-2 border-b border-[var(--outline-variant)] pb-1.5">
@@ -665,12 +630,10 @@ export default function ChatbotCapilarWorkbench() {
 
                         <div className="flex flex-col gap-2.5">
                           {CARACTERISTICAS_ORDEM.map((carac) => {
-                            const valor = debugIA.checklist[carac];
+                            const valor = checklist[carac];
                             const preenchido =
                               valor !== null && valor !== undefined;
-                            const percentual = preenchido
-                              ? (valor / 5) * 100
-                              : 0;
+                            const percentual = preenchido ? (valor / 5) * 100 : 0;
 
                             return (
                               <div key={carac}>
@@ -709,87 +672,92 @@ export default function ChatbotCapilarWorkbench() {
                       </article>
                     )}
 
-                    {/* ESTÁGIO 2: AGRUPAMENTO K-MEANS (k=4) */}
                     {(abaAtiva === "todos" || abaAtiva === "kmeans") && (
                       <article className="bg-[var(--surface-container-lowest)] border border-[var(--outline-variant)] rounded-[10px] p-4 flex flex-col justify-between gap-4">
                         <div className="flex flex-col gap-2">
                           <header className="flex items-center justify-between gap-2 border-b border-[var(--outline-variant)] pb-1.5">
                             <h3 className="text-[16px] leading-[22px] font-semibold text-[var(--on-surface)]">
-                              2. Agrupamento K-Means (k=4)
+                              2. Agrupamento K-Means (k=6)
                             </h3>
-                                <span className="text-[12px] leading-[16px] tracking-[0.2px] font-semibold bg-[var(--primary-container)] text-[var(--on-primary-container)] rounded-[8px] px-2 py-1">
-                                  {debugIA?.kmeans?.cluster_vencedor != null
-                                    ? `Cluster ${debugIA.kmeans.cluster_vencedor} vencedor`
-                                    : "Sem análise de cluster"}
-                                </span>
+                            <span className="text-[12px] leading-[16px] tracking-[0.2px] font-semibold bg-[var(--primary-container)] text-[var(--on-primary-container)] rounded-[8px] px-2 py-1">
+                              {kmeans && !kmeansIgnorado
+                                ? `Cluster ${kmeans.cluster_vencedor} vencedor`
+                                : "Sem análise de cluster"}
+                            </span>
                           </header>
 
-                          <p className="text-[13px] leading-[19px] text-[var(--on-surface-variant)]">
-                            Distância Euclidiana aos centroides (menor = mais
-                            próximo):
-                          </p>
+                          {kmeansIgnorado ? (
+                            <p className="text-[13px] leading-[19px] italic text-[var(--on-surface-variant)]">
+                              K-Means não calculado nesta etapa (poucos sintomas, modo manutenção, dúvida ou feedback).
+                            </p>
+                          ) : (
+                            <>
+                              <p className="text-[13px] leading-[19px] text-[var(--on-surface-variant)]">
+                                Distância Euclidiana aos centroides (menor = mais próximo):
+                              </p>
 
-                          <div className="grid grid-cols-4 gap-1.5">
-                            {debugIA.kmeans.distancias.map((item) => {
-                              const isVencedor =
-                                item.cluster ===
-                                debugIA.kmeans.cluster_vencedor;
-                              return (
-                                <div
-                                  key={item.cluster}
-                                  className={`rounded-[8px] border p-2 text-center ${
-                                    isVencedor
-                                      ? "bg-[var(--primary-container)] border-[var(--primary)] text-[var(--on-primary-container)]"
-                                      : "bg-[var(--surface-container-low)] border-[var(--outline-variant)] text-[var(--on-surface)]"
-                                  }`}
-                                >
-                                  <div
-                                    className={`text-[12px] leading-[16px] tracking-[0.2px] font-semibold ${
-                                      isVencedor
-                                        ? "text-[var(--on-primary-container)]"
-                                        : "text-[var(--on-surface-variant)]"
-                                    }`}
-                                  >
-                                    Grupo {item.cluster}
-                                  </div>
-                                  <div className="font-mono-tabular text-[13px] leading-[18px] font-medium mt-0.5">
-                                    {item.distancia.toFixed(2)}
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        </div>
-
-                        <div className="border-t border-[var(--outline-variant)] pt-2.5 flex flex-col gap-1.5">
-                          <p className="text-[13px] leading-[19px] text-[var(--on-surface-variant)]">
-                            Intensidade de rotina do cluster (0 = manter, 5 =
-                            aumentar):
-                          </p>
-                          <div className="grid grid-cols-3 gap-1.5">
-                            {Object.entries(
-                              debugIA.kmeans.intensidade_rotina,
-                            ).map(([etapa, nota]) => (
-                              <div
-                                key={etapa}
-                                className="bg-[var(--surface-container-low)] border border-[var(--outline-variant)] rounded-[8px] p-2 text-center"
-                              >
-                                <div className="font-mono-tabular text-[12px] leading-[16px] text-[var(--on-surface-variant)]">
-                                  {etapa}
-                                </div>
-                                <div className="font-mono-tabular text-[13px] leading-[18px] font-medium text-[var(--primary)] mt-0.5">
-                                  {nota.toFixed(2)}
-                                </div>
+                              <div className="grid grid-cols-4 gap-1.5">
+                                {kmeans!.distancias.map((item) => {
+                                  const isVencedor =
+                                    item.cluster === kmeans!.cluster_vencedor;
+                                  return (
+                                    <div
+                                      key={item.cluster}
+                                      className={`rounded-[8px] border p-2 text-center ${
+                                        isVencedor
+                                          ? "bg-[var(--primary-container)] border-[var(--primary)] text-[var(--on-primary-container)]"
+                                          : "bg-[var(--surface-container-low)] border-[var(--outline-variant)] text-[var(--on-surface)]"
+                                      }`}
+                                    >
+                                      <div
+                                        className={`text-[12px] leading-[16px] tracking-[0.2px] font-semibold ${
+                                          isVencedor
+                                            ? "text-[var(--on-primary-container)]"
+                                            : "text-[var(--on-surface-variant)]"
+                                        }`}
+                                      >
+                                        Grupo {item.cluster}
+                                      </div>
+                                      <div className="font-mono-tabular text-[13px] leading-[18px] font-medium mt-0.5">
+                                        {Number(item.distancia).toFixed(2)}
+                                      </div>
+                                    </div>
+                                  );
+                                })}
                               </div>
-                            ))}
-                          </div>
+                            </>
+                          )}
                         </div>
+
+                        {!kmeansIgnorado && kmeans && (
+                          <div className="border-t border-[var(--outline-variant)] pt-2.5 flex flex-col gap-1.5">
+                            <p className="text-[13px] leading-[19px] text-[var(--on-surface-variant)]">
+                              Intensidade de rotina do cluster (0 = manter, 5 = aumentar):
+                            </p>
+                            <div className="grid grid-cols-3 gap-1.5">
+                              {Object.entries(kmeans.intensidade_rotina ?? {}).map(
+                                ([etapa, nota]) => (
+                                  <div
+                                    key={etapa}
+                                    className="bg-[var(--surface-container-low)] border border-[var(--outline-variant)] rounded-[8px] p-2 text-center"
+                                  >
+                                    <div className="font-mono-tabular text-[12px] leading-[16px] text-[var(--on-surface-variant)]">
+                                      {etapa}
+                                    </div>
+                                    <div className="font-mono-tabular text-[13px] leading-[18px] font-medium text-[var(--primary)] mt-0.5">
+                                      {(Number(nota) || 0).toFixed(2)}
+                                    </div>
+                                  </div>
+                                ),
+                              )}
+                            </div>
+                          </div>
+                        )}
                       </article>
                     )}
                   </div>
                 )}
 
-                {/* ESTÁGIO 3: REGRAS DE ASSOCIAÇÃO (APRIORI-TID) */}
                 {(abaAtiva === "todos" || abaAtiva === "apriori") && (
                   <article className="bg-[var(--surface-container-lowest)] border border-[var(--outline-variant)] rounded-[10px] p-4 flex flex-col gap-3">
                     <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[var(--outline-variant)] pb-1.5">
@@ -801,7 +769,7 @@ export default function ChatbotCapilarWorkbench() {
                       </span>
                     </header>
 
-                    {debugIA.regras_apriori.length === 0 ? (
+                    {(debugIA.regras_apriori ?? []).length === 0 ? (
                       <p className="text-[13px] leading-[19px] italic text-[var(--on-surface-variant)]">
                         Nenhuma regra adicional ativada para a combinação atual
                         de sintomas.
@@ -845,7 +813,6 @@ export default function ChatbotCapilarWorkbench() {
                   </article>
                 )}
 
-                {/* ESTÁGIO 4: TABELA Q-LEARNING AO VIVO */}
                 {(abaAtiva === "todos" || abaAtiva === "qtable") && (
                   <article className="bg-[var(--surface-container-lowest)] border border-[var(--outline-variant)] rounded-[10px] p-4 flex flex-col gap-3">
                     <header className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--outline-variant)] pb-1.5">
@@ -859,112 +826,100 @@ export default function ChatbotCapilarWorkbench() {
                         </p>
                       </div>
 
-                      {debugIA.recomendacao && (
+                      {recomendacoes.length > 0 && (
                         <span className="text-[12px] leading-[16px] tracking-[0.2px] font-semibold bg-[var(--secondary-container)] text-[var(--on-secondary-container)] rounded-[8px] px-2.5 py-1">
-                          Escolhido: {debugIA.recomendacao.produto.nome} (
-                          {debugIA.recomendacao.modo})
+                          Escolhido: {recomendacoes.map((r) => r.produto.nome).join(", ")}
                         </span>
                       )}
                     </header>
 
-                    {/* Banner de Reforço Aplicado */}
-                    {debugIA.atualizacao_q && (
+                    {atualizacaoQPrincipal && (
                       <div
                         className={`rounded-[8px] p-2.5 text-[13px] leading-[19px] flex items-center gap-2 ${
-                          debugIA.atualizacao_q.recompensa > 0
+                          atualizacaoQPrincipal.recompensa > 0
                             ? "bg-[var(--success-container)] text-[var(--on-success-container)]"
                             : "bg-[var(--error-container)] text-[var(--on-error-container)]"
                         }`}
                       >
-                        <span
-                          className="material-symbols-outlined text-[18px] shrink-0"
-                          aria-hidden="true"
-                        >
-                          {debugIA.atualizacao_q.recompensa > 0
-                            ? "check_circle"
-                            : "bolt"}
+                        <span className="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">
+                          {atualizacaoQPrincipal.recompensa > 0 ? "check_circle" : "bolt"}
                         </span>
                         <span>
                           <strong>
                             Reforço aplicado (r ={" "}
-                            {debugIA.atualizacao_q.recompensa > 0 ? "+1" : "-1"}
-                            ):
+                            {atualizacaoQPrincipal.recompensa > 0 ? "+1" : "-1"}):
                           </strong>{" "}
                           Valor Q atualizado de{" "}
                           <code className="font-mono-tabular text-[12px]">
-                            {debugIA.atualizacao_q.q_anterior}
+                            {atualizacaoQPrincipal.q_anterior}
                           </code>{" "}
                           para{" "}
                           <strong className="font-mono-tabular text-[12px] underline">
-                            {debugIA.atualizacao_q.q_novo}
+                            {atualizacaoQPrincipal.q_novo}
                           </strong>
                         </span>
                       </div>
                     )}
 
-                    {/* Colunas de Estados da Tabela Q */}
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2">
-                      {Object.entries(debugIA.q_table).map(
-                        ([estado, acoes]) => {
-                          const etapaAtiva =
-                            debugIA.recomendacao?.etapa === estado;
+                      {Object.entries(debugIA.q_table ?? {}).map(([estado, acoes]) => {
+                        const etapaAtiva = recomendacaoPrincipal?.etapa === estado;
 
-                          return (
+                        return (
+                          <div
+                            key={estado}
+                            className={`rounded-[8px] border p-2.5 flex flex-col gap-1.5 ${
+                              etapaAtiva
+                                ? "bg-[var(--secondary-container)] border-[var(--secondary)]"
+                                : "bg-[var(--surface-container-low)] border-[var(--outline-variant)]"
+                            }`}
+                          >
                             <div
-                              key={estado}
-                              className={`rounded-[8px] border p-2.5 flex flex-col gap-1.5 ${
+                              className={`font-mono-tabular text-[12px] leading-[16px] font-semibold border-b border-[var(--outline-variant)] pb-1 ${
                                 etapaAtiva
-                                  ? "bg-[var(--secondary-container)] border-[var(--secondary)]"
-                                  : "bg-[var(--surface-container-low)] border-[var(--outline-variant)]"
+                                  ? "text-[var(--on-secondary-container)]"
+                                  : "text-[var(--on-surface)]"
                               }`}
                             >
-                              <div
-                                className={`font-mono-tabular text-[12px] leading-[16px] font-semibold border-b border-[var(--outline-variant)] pb-1 ${
-                                  etapaAtiva
-                                    ? "text-[var(--on-secondary-container)]"
-                                    : "text-[var(--on-surface)]"
-                                }`}
-                              >
-                                {estado}
-                              </div>
+                              {estado}
+                            </div>
 
-                              <div className="flex flex-col gap-1">
-                                {Object.entries(acoes).map(([prodId, qVal]) => {
-                                  const prodEscolhido =
-                                    debugIA.recomendacao?.produto.id === prodId;
-                                  return (
-                                    <div
-                                      key={prodId}
-                                      className={`flex items-center justify-between gap-1 text-[13px] leading-[19px] px-1.5 py-0.5 rounded-[4px] ${
-                                        prodEscolhido
-                                          ? "bg-[var(--surface-container-lowest)] text-[var(--on-surface)] font-semibold"
-                                          : etapaAtiva
-                                            ? "text-[var(--on-secondary-container)]"
-                                            : "text-[var(--on-surface-variant)]"
+                            <div className="flex flex-col gap-1">
+                              {Object.entries(acoes).map(([prodId, qVal]) => {
+                                const prodEscolhido =
+                                  recomendacaoPrincipal?.produto.id === prodId;
+                                return (
+                                  <div
+                                    key={prodId}
+                                    className={`flex items-center justify-between gap-1 text-[13px] leading-[19px] px-1.5 py-0.5 rounded-[4px] ${
+                                      prodEscolhido
+                                        ? "bg-[var(--surface-container-lowest)] text-[var(--on-surface)] font-semibold"
+                                        : etapaAtiva
+                                          ? "text-[var(--on-secondary-container)]"
+                                          : "text-[var(--on-surface-variant)]"
+                                    }`}
+                                  >
+                                    <span className="truncate">
+                                      {NOMES_PRODUTOS[prodId] || prodId}
+                                    </span>
+                                    <span
+                                      className={`font-mono-tabular text-[12px] leading-[16px] shrink-0 ${
+                                        qVal > 0
+                                          ? "text-[var(--success)]"
+                                          : qVal < 0
+                                            ? "text-[var(--error)]"
+                                            : ""
                                       }`}
                                     >
-                                      <span className="truncate">
-                                        {NOMES_PRODUTOS[prodId] || prodId}
-                                      </span>
-                                      <span
-                                        className={`font-mono-tabular text-[12px] leading-[16px] shrink-0 ${
-                                          qVal > 0
-                                            ? "text-[var(--success)]"
-                                            : qVal < 0
-                                              ? "text-[var(--error)]"
-                                              : ""
-                                        }`}
-                                      >
-                                        {qVal.toFixed(3)}
-                                      </span>
-                                    </div>
-                                  );
-                                })}
-                              </div>
+                                      {Number(qVal).toFixed(3)}
+                                    </span>
+                                  </div>
+                                );
+                              })}
                             </div>
-                          );
-                        },
-                      )}
+                          </div>
+                        );
+                      })}
                     </div>
                   </article>
                 )}
