@@ -76,5 +76,11 @@
     "termos": ["umectar", "umectação", "banho de óleos"],
     "titulo": "Umectação",
     "conteudo": "Popularmente no âmbito capilar, não tem o significado literal. Normalmente refere-se a aplicar bastante lipídios em seu cabelo e deixar agir por minutos ou horas para que haja uma melhor absorção como um tratamento potente de nutrição. Serve como pré-shampoo, também."
-  }
+  },
+    {
+      "id": "dano_solar",
+      "termos": ["sol", "solar", "radiação", "uv", "uva", "uvb", "praia", "piscina", "verão"],
+      "titulo": "Dano solar capilar",
+      "conteudo": "A radiação UVA e UVB degrada a queratina e os lipídios do fio. Isso acelera o ressecamento, abre a cutícula (aumentando a porosidade), deixa o fio mais quebradiço e sem elasticidade, e piora frizz e aspereza. Cabelos tingidos também desbotam. A proteção solar capilar (leave-in com filtro UV, chapéu, evitar sol das 10h às 16h) previne o dano. Se o fio já está danificado pelo sol, a rotina deve incluir nutrição e reparação. Proteção solar diária sempre."
+    }
 ]
