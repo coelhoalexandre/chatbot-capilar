@@ -16,6 +16,11 @@ def carregar_csv_por_id(caminho: Path) -> dict[int, dict[str, int]]:
 
 
 def carregar_base_unificada(dir_dados: Path) -> list[dict]:
+
+    for nome in ("cabelos.csv", "tratamentos.csv"):
+        if not (dir_dados / nome).is_file():
+            raise FileNotFoundError(f"Arquivo obrigatório ausente: {dir_dados / nome}")
+
     cabelos = carregar_csv_por_id(dir_dados / "cabelos.csv")
     tratamentos = carregar_csv_por_id(dir_dados / "tratamentos.csv")
 
