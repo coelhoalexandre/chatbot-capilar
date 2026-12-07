@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Consultora Especialista Capilar",
-  description: "Análise personalizada de rotina e recomendação de produtos",
+  title: "VitórIA - Consultora Especialista Capilar",
+  description: "Análise personalizada de rotina recomendação de produtos e esclarecimento de dúvidas",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
